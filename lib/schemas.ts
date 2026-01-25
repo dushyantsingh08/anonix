@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { colors } from "./identity"
 
 export const reactionSchema = z.object({
   emoji: z.string(),
@@ -13,6 +14,7 @@ export const readReceiptSchema = z.object({
 
 export const messageSchema = z.object({
   id: z.string(),
+  color: z.enum(colors),
   sender: z.string(),
   text: z.string(),
   timestamp: z.number(),
@@ -35,6 +37,7 @@ export const roomIdQuerySchema = z.object({
 export const createMessageBodySchema = z.object({
   sender: z.string().max(100),
   text: z.string().max(1000),
+  color: z.enum(colors),
 })
 
 export const typingSchema = z.object({

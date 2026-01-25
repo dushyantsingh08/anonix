@@ -27,7 +27,7 @@ export function MessageInput({ roomId }: { roomId: string }) {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black to-transparent z-50">
-      <div className="mx-auto max-w-3xl w-full">
+      <div className="mx-auto max-w-2xl w-full">
         <div className="
             w-full flex items-center rounded-full shadow-lg 
             bg-zinc-800 border border-zinc-700/50 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Copy, Check, LucideBomb } from "lucide-react";
+import { Copy, Check, LucideBomb, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useRoomActions } from "../hooks/use-room-actions";
@@ -9,9 +9,11 @@ import { useRoomActions } from "../hooks/use-room-actions";
 interface HeaderProps {
   roomId: string;
   expiresAt: number; // Expecting a Timestamp (Date.now() + 10 mins)
+  currentUserName: string | null;
+  isCreator: boolean;
 }
 
-export function Header({ roomId, expiresAt }: HeaderProps) {
+export function Header({ roomId, expiresAt, currentUserName, isCreator }: HeaderProps) {
   const { destroyRoom } = useRoomActions();
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -37,6 +39,10 @@ export function Header({ roomId, expiresAt }: HeaderProps) {
 
   const handleDestroy = async () => {
     await destroyRoom(roomId);
+    router.replace("/");
+  };
+
+  const handleLeave = () => {
     router.replace("/");
   };
 
@@ -82,11 +88,10 @@ export function Header({ roomId, expiresAt }: HeaderProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className={`h-8 px-3 flex items-center justify-center rounded-md transition-all duration-200 cursor-pointer border border-transparent ${
-            copied
+          className={`h-8 px-3 flex items-center justify-center rounded-md transition-all duration-200 cursor-pointer border border-transparent ${copied
               ? "bg-orange-600 text-white scale-95"
               : "text-zinc-400 hover:text-white hover:bg-zinc-800 hover:border-zinc-700 active:scale-95"
-          }`}
+            }`}
         >
           {copied ? (
             <div className="flex items-center gap-1.5 font-medium text-xs">
@@ -104,28 +109,38 @@ export function Header({ roomId, expiresAt }: HeaderProps) {
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3 text-sm">
-           <span className={`font-medium text-zinc-500 uppercase tracking-wider ${timeLeft < 60 ? "text-red-500 animate-pulse" : ""}`}>
-             Self-Destruct
-           </span>
-           <span className={`
+          <span className={`font-medium text-zinc-500 uppercase tracking-wider ${timeLeft < 60 ? "text-red-500 animate-pulse" : ""}`}>
+            Self-Destruct
+          </span>
+          <span className={`
                font-mono font-medium tracking-widest px-3 py-1.5 rounded-xl shadow-sm border
-               ${timeLeft < 60 
-                 ? "text-red-200 bg-red-950/30 border-red-500/50 animate-pulse" 
-                 : "text-emerald-200/90 bg-zinc-800/80 border-zinc-700/50"
-               }
+               ${timeLeft < 60
+              ? "text-red-200 bg-red-950/30 border-red-500/50 animate-pulse"
+              : "text-emerald-200/90 bg-zinc-800/80 border-zinc-700/50"
+            }
            `}>
-             {formatTime(timeLeft)}
-           </span>
+            {formatTime(timeLeft)}
+          </span>
         </div>
 
-        <Button
-          
-          className="cursor-pointer gap-2 transition-all hover:bg-red-600 font-medium"
-          onClick={handleDestroy}
-        >
-          <LucideBomb className="w-4 h-4" />
-          DESTROY ROOM
-        </Button>
+        {isCreator ? (
+          <Button
+            className="cursor-pointer gap-2 transition-all hover:bg-red-600 font-medium"
+            onClick={handleDestroy}
+          >
+            <LucideBomb className="w-4 h-4" />
+            DESTROY ROOM
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            className="cursor-pointer gap-2 transition-all hover:bg-zinc-700 font-medium"
+            onClick={handleLeave}
+          >
+            <LogOut className="w-4 h-4" />
+            LEAVE
+          </Button>
+        )}
       </div>
     </div>
   );

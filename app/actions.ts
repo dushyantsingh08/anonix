@@ -2,11 +2,23 @@
 
 import { redis } from "@/lib/redis";
 
+import { cookies } from "next/headers";
+
 export async function createRoomAction() {
   const roomId = Math.random().toString(36).substring(2, 11);
   const roomKey = `room:${roomId}`;
   
-  await redis.set(roomKey, { createdAt: Date.now() }, { ex: 600 });
+  const cookieStore = await cookies();
+  const identity = cookieStore.get('anonconf_identity');
+  let creatorId = null;
+  
+  if (identity) {
+      try {
+          creatorId = JSON.parse(identity.value).id;
+      } catch (e) {}
+  }
+
+  await redis.set(roomKey, { createdAt: Date.now(), creatorId }, { ex: 600 });
   
   return roomId;
 }
@@ -29,17 +41,17 @@ export async function verifyRoomAction(roomId: string) {
 }
 
 export async function checkRoomStatus(roomId: string) {
-    const data = await redis.get(`room:${roomId}`) as { createdAt: number } | null;
+    const data = await redis.get(`room:${roomId}`) as { createdAt: number; creatorId?: string } | null;
     
     if (!data) {
-        return { exists: false, timeLeft: 0, createdAt: 0 };
+        return { exists: false, timeLeft: 0, createdAt: 0, creatorId: null };
     }
 
-    const { createdAt } = data;
+    const { createdAt, creatorId } = data;
     const now = Date.now();
     const elapsed = (now - createdAt) / 1000;
     const timeLeft = Math.max(0, 600 - elapsed); 
 
-    return { exists: true, timeLeft, createdAt };
+    return { exists: true, timeLeft, createdAt, creatorId: creatorId || null };
 }
 

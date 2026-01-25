@@ -17,14 +17,14 @@ export function useMessages(roomId: string) {
 
   useRealtime({
     channels: [`chat:${roomId}`],
-    onData: (message: any) => {
+    onData: (event: any) => {
+        console.log("Realtime event:", event);
 
-        console.log("Realtime msg:", message);
-
-        if (message.type === "message") {
+        if (event.type === "chat.message") {
+             const newMessage = event.data;
              queryClient.setQueryData(["messages", roomId], (old: Message[] = []) => {
-                if (old.find(m => m.id === message.data.id)) return old;
-                return [...old, message.data]
+                if (old.some(m => m.id === newMessage.id)) return old;
+                return [...old, newMessage]
             })
         }
     }
@@ -36,7 +36,8 @@ export function useMessages(roomId: string) {
     mutationFn: async (text: string) => {
       const identity = getStoredIdentity()
       const sender = identity?.name || "Anonymous"
-      return sendMessageAction(roomId, { sender, text })
+      const color = identity?.color || "emerald"
+      return sendMessageAction(roomId, { sender, text, color })
     },
     onSuccess: (newMessage) => {
 

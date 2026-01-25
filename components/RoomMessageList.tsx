@@ -1,17 +1,30 @@
 "use client"
 
+import { getStoredIdentity } from "@/lib/identity"
 import { useMessages } from "@/hooks/use-messages"
 import { MessageBody } from "@/components/MessageBody"
-import { useRef, useEffect } from "react"
+import { useRef, useEffect, useState } from "react"
 import { Loader2 } from "lucide-react"
 
-export function RoomMessageList({ roomId }: { roomId: string }) {
+export function RoomMessageList({ roomId, currentUserName }: { roomId: string; currentUserName: string | null }) {
     const { messages, isLoading } = useMessages(roomId)
     const bottomRef = useRef<HTMLDivElement>(null)
+
+    // Fallback to client-side identity if not provided by server
+    const [userName, setUserName] = useState<string | null>(currentUserName);
+
+    useEffect(() => {
+        if (!userName) {
+            const identity = getStoredIdentity();
+            if (identity) setUserName(identity.name);
+        }
+    }, [userName]);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" })
     }, [messages])
+
+
 
     if (isLoading) {
         return (
@@ -43,10 +56,16 @@ export function RoomMessageList({ roomId }: { roomId: string }) {
         )
     }
 
+
+
     return (
-        <div className="flex-1 overflow-y-auto pb-24 p-4 space-y-4 scroll-smooth">
+        <div className="flex-1 overflow-y-auto pb-24 p-4 space-y-4 scroll-smooth max-w-2xl mx-auto w-full">
             {messages.map((message) => (
-                <MessageBody key={message.id} message={message} />
+                <MessageBody
+                    key={message.id}
+                    message={message}
+                    isMe={message.sender === userName}
+                />
             ))}
             <div ref={bottomRef} />
         </div>
