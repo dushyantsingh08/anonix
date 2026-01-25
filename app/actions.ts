@@ -29,17 +29,17 @@ export async function verifyRoomAction(roomId: string) {
 }
 
 export async function checkRoomStatus(roomId: string) {
-    const data = await redis.get(`room:${roomId}`);
+    const data = await redis.get(`room:${roomId}`) as { createdAt: number } | null;
     
     if (!data) {
-        return { exists: false, timeLeft: 0 };
+        return { exists: false, timeLeft: 0, createdAt: 0 };
     }
 
-    const { createdAt } = JSON.parse(data as string);
+    const { createdAt } = data;
     const now = Date.now();
     const elapsed = (now - createdAt) / 1000;
     const timeLeft = Math.max(0, 600 - elapsed); 
 
-    return { exists: true, timeLeft };
+    return { exists: true, timeLeft, createdAt };
 }
 
