@@ -55,34 +55,34 @@ export function Header({ roomId, initialTimeLeft }: { roomId: string, initialTim
   return (
     <div className="p-4 flex justify-between bg-zinc-900 border-b border-zinc-800">
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 text-sm">
   <span className="font-medium uppercase tracking-wider">
     Room ID
   </span>
-  <span className="font-mono font-medium tracking-widest text-emerald-200/90 bg-zinc-800/80 border border-zinc-700/50 px-4 py-1.5 rounded-md shadow-sm select-all">
+  <span className="font-mono font-medium tracking-widest text-emerald-200/90 bg-zinc-800/80 border border-zinc-700/50 px-2 py-1 rounded-2xl shadow-sm select-all">
     {roomId}
   </span>
-</div>
+        </div>
         <button
           type="button"
           onClick={handleCopy}
-          className={`w-8 h-8 flex items-center justify-center rounded-md transition-all duration-200 ${
+          className={`w-20 h-8 flex items-center justify-center rounded-md transition-all duration-200 ${
             copied
               ? "bg-[#F05800] text-white scale-95"
               : "text-zinc-400 hover:text-white hover:bg-zinc-800 active:scale-95"
           }`}
         >
           {copied ? (
-            <Check className="w-4 h-4 animate-pop" />
+            <div className="flex items-center gap-1"><Check className="w-4 h-4 animate-pop" /> <div>COPIED</div></div>
           ) : (
-            <Copy className="w-4 h-4" />
+            <div className="flex items-center gap-1"><Copy className="w-4 h-4" /> <div>COPY</div></div>
           )}
         </button>
       </div>
       
       <div className="flex items-center gap-4">
-        <span className={`font-medium  ${timeLeft < 60 ? "text-red-500 animate-pulse" : "text-white"}`}>
-             Time Left : {formatTime(timeLeft)}
+        <span className={`font-medium text-sm ${timeLeft < 60 ? "text-red-500 animate-pulse" : "text-white"}`}>
+             SELF-DESTRUCT : {formatTime(timeLeft)}
         </span>
         <Button
           size="lg"
@@ -90,7 +90,7 @@ export function Header({ roomId, initialTimeLeft }: { roomId: string, initialTim
           onClick={handleDestroy}
         >
           <LucideBomb className="w-4 h-4" />
-           Destroy Room
+           DESTROY ROOM
         </Button>
       </div>
     </div>
