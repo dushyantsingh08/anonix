@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: "anonix",
   description:
     "private, self-destructive chat rooms that disappear after 10 minutes",
+  
 };
 
 export default function RootLayout({
