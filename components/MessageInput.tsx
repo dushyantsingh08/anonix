@@ -45,7 +45,11 @@ export function MessageInput({ roomId }: { roomId: string }) {
                 pl-4 min-w-0 font-medium
             "
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            maxLength={500}
           />
+          <div className="absolute right-14 text-[10px] text-zinc-500 font-mono pointer-events-none">
+            {text.length}/500
+          </div>
           <button
             onClick={handleSend}
             disabled={!text.trim() || isSending}

@@ -6,6 +6,7 @@ import { useRealtime } from "@/lib/realtime-client"
 import { useEffect } from "react"
 import { Message } from "@/lib/schemas"
 import { getStoredIdentity } from "@/lib/identity"
+import { useRouter } from "next/navigation"
 
 export function useMessages(roomId: string) {
   const queryClient = useQueryClient()
@@ -15,18 +16,24 @@ export function useMessages(roomId: string) {
     queryFn: () => getMessagesAction(roomId),
   })
 
+  const router = useRouter()
+
   useRealtime({
     channels: [`chat:${roomId}`],
-    events: ["chat.message"],
-    onData: (event: any) => {
-        console.log("Realtime event:", event);
+    events: ["chat.message", "chat.destroy"],
+    onData: ({ event, data }) => {
+        console.log("Realtime event:", event, data);
 
-        if (event.type === "chat.message") {
-             const newMessage = event.data;
+        if (event === "chat.message") {
+             const newMessage = data;
              queryClient.setQueryData(["messages", roomId], (old: Message[] = []) => {
                 if (old.some(m => m.id === newMessage.id)) return old;
                 return [...old, newMessage]
             })
+        }
+        
+        if (event === "chat.destroy") {
+            router.push("/")
         }
     }
   })

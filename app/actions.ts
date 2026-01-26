@@ -1,6 +1,7 @@
 "use server"
 
 import { redis } from "@/lib/redis";
+import { realtime } from "@/lib/realtime";
 
 import { cookies } from "next/headers";
 
@@ -27,6 +28,7 @@ export async function destroyRoomAction (roomId : string){
   try {
     const roomKey = `room:${roomId}`;
     await redis.del(roomKey);
+    await realtime.channel(`chat:${roomId}`).emit("chat.destroy", { isDestroyed: true });
     return true;
   } catch (error) {
     console.error("Error destroying room:", error);

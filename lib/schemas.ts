@@ -36,7 +36,7 @@ export const roomIdQuerySchema = z.object({
 
 export const createMessageBodySchema = z.object({
   sender: z.string().max(100),
-  text: z.string().max(1000),
+  text: z.string().max(500),
   color: z.enum(colors),
 })
 
