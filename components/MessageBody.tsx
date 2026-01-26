@@ -51,7 +51,7 @@ export function MessageBody({ message, isMe }: { message: Message; isMe: boolean
                         ${colorClass}
                         ${isMe ? 'rounded-2xl rounded-br-sm' : 'rounded-2xl rounded-bl-sm'}
                     `}>
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.text}</p>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap break-all">{message.text}</p>
                     </div>
                 </div>
             </div>

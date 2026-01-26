@@ -28,7 +28,7 @@ export function RoomMessageList({ roomId, currentUserName }: { roomId: string; c
 
     if (isLoading) {
         return (
-            <div className="flex-1 flex flex-col items-center justify-center p-4 space-y-4 min-h-[50vh]">
+            <div className="flex-1 flex flex-col scrollbar-hide items-center justify-center p-4 space-y-4 min-h-[50vh]">
                 <div className="relative">
                     <div className="absolute inset-0 bg-emerald-500/20 blur-xl rounded-full" />
                     <Loader2 className="w-8 h-8 text-emerald-500 animate-spin relative z-10" />
@@ -59,7 +59,7 @@ export function RoomMessageList({ roomId, currentUserName }: { roomId: string; c
 
 
     return (
-        <div className="flex-1 overflow-y-auto pb-24 p-4 space-y-4 scroll-smooth max-w-2xl mx-auto w-full">
+        <div className="flex-1 overflow-y-auto pb-24 p-4 space-y-4 scroll-smooth max-w-2xl mx-auto w-full scrollbar-hide">
             {messages.map((message) => (
                 <MessageBody
                     key={message.id}
