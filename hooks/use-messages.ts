@@ -17,6 +17,7 @@ export function useMessages(roomId: string) {
 
   useRealtime({
     channels: [`chat:${roomId}`],
+    events: ["chat.message"],
     onData: (event: any) => {
         console.log("Realtime event:", event);
 

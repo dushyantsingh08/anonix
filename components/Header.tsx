@@ -133,7 +133,6 @@ export function Header({ roomId, expiresAt, currentUserName, isCreator }: Header
           </Button>
         ) : (
           <Button
-            variant="secondary"
             className="cursor-pointer gap-2 transition-all hover:bg-zinc-700 font-medium"
             onClick={handleLeave}
           >
