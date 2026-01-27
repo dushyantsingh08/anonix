@@ -1,11 +1,19 @@
 "use client"
 
 import { useState } from "react"
-
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog"
+import { Loader2, X } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Loader2 } from "lucide-react"
 import { useRoomActions } from "@/hooks/use-room-actions"
 
 export function CreateRoomDialog() {
@@ -13,69 +21,60 @@ export function CreateRoomDialog() {
 
   return (
     <Dialog>
-      <DialogTrigger
-        className="
-          relative px-8 sm:px-10 py-3.5 sm:py-4
-          rounded-full
-          border border-orange-500/40
-          text-orange-200 text-xs sm:text-sm
-          uppercase tracking-[0.3em]
-          bg-black/40 backdrop-blur
-          hover:text-white hover:border-orange-400
-          hover:shadow-[0_0_35px_-10px_rgba(249,115,22,0.6)]
-          transition-all duration-300
-        "
-      >
+      <DialogTrigger className="px-10 py-4 border border-orange-500/40 text-orange-200 hover:text-white hover:border-orange-400 transition-all duration-300 uppercase tracking-widest text-sm cursor-pointer bg-transparent">
         Create Room
       </DialogTrigger>
 
       <DialogContent
+        bottomStickOnMobile={true}
         className="
-          w-[95vw] sm:max-w-md
-          bg-zinc-950/90 backdrop-blur-xl
-          border border-orange-500/20
+          group
+          sm:max-w-md md:max-w-lg lg:max-w-xl
+          w-full
+          px-6 py-8
+          bg-zinc-950
+          border-gray-500/20
           text-orange-50
-          rounded-2xl
-          p-5 sm:p-6
-          shadow-[0_0_70px_-20px_rgba(249,115,22,0.4)]
+          shadow-2xl shadow-orange-900/10
+          [&_[data-slot=\dialog-close\]]:text-orange-400
+          [&_[data-slot=\dialog-close\]]:opacity-0
+          group-hover:[&_[data-slot=\dialog-close\]]:opacity-100
+          transition-all
         "
       >
-        <DialogHeader className="space-y-2">
-          <DialogTitle className="text-lg sm:text-xl font-semibold text-orange-100">
-            Start New Session
+        {/* Hover-only X */}
+        <DialogClose className="absolute top-4 right-4 hover:text-orange-100">
+          <X className="h-5 w-5" />
+        </DialogClose>
+
+        <DialogHeader>
+          <DialogTitle className="text-white text-2xl text-center font-bold tracking-wider">
+            START NEW SESSION
           </DialogTitle>
-          <DialogDescription className="text-sm text-orange-200/60 leading-relaxed">
-            Create a temporary, secure room. It self-destructs in 10 minutes.
+          <DialogDescription className="text-orange-200/60 text-center mt-2">
+            Create a temporary, secure room. It will self-destruct in 10 minutes.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-5">
-          <p className="text-sm text-zinc-400 leading-relaxed">
-            A unique, one-time link will be generated. Share it securely to start
-            chatting anonymously.
-          </p>
+        <div className="flex items-center space-x-2 py-6">
+          <div className="grid flex-1 gap-2">
+            <p className="text-sm text-center text-zinc-400 leading-relaxed">
+              You are about to generate a unique, one-time link. Share it with others to start chatting anonymously.
+            </p>
+          </div>
         </div>
 
-        <DialogFooter className="flex-col gap-3">
+        <DialogFooter className="sm:justify-start gap-2 bg-transparent border-none">
           <Button
             type="button"
+            className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold transition-colors cursor-pointer py-3"
             onClick={createRoom}
             disabled={loading}
-            className="
-              w-full h-11
-              rounded-lg
-              bg-gradient-to-br from-orange-500 to-orange-600
-              hover:from-orange-400 hover:to-orange-500
-              text-white font-semibold
-              shadow-lg shadow-orange-500/30
-              hover:shadow-orange-500/50
-              transition-all
-            "
           >
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating…
+                Creating...
               </>
             ) : (
               "Launch Room"
@@ -100,85 +99,81 @@ export function JoinRoomDialog() {
 
   return (
     <Dialog>
-      <DialogTrigger
-        className="
-          relative px-8 sm:px-10 py-3.5 sm:py-4
-          rounded-full
-          border border-orange-500/25
-          text-orange-300/80 text-xs sm:text-sm
-          uppercase tracking-[0.3em]
-          bg-black/40 backdrop-blur
-          hover:text-white hover:border-orange-400
-          hover:shadow-[0_0_35px_-10px_rgba(249,115,22,0.5)]
-          transition-all
-        "
-      >
+      <DialogTrigger className="px-10 py-4 border border-orange-500/40 text-orange-200 hover:text-white hover:border-orange-400 transition-all duration-300 uppercase tracking-widest text-sm cursor-pointer bg-transparent">
         Join Room
       </DialogTrigger>
 
       <DialogContent
+        bottomStickOnMobile={true}
         className="
-          w-[95vw] sm:max-w-md
-          bg-zinc-950/90 backdrop-blur-xl
-          border border-orange-500/20
+          group
+          sm:max-w-md md:max-w-lg lg:max-w-xl
+          w-full
+          px-6 py-8
+          bg-zinc-950
+          border-gray-500/20
           text-orange-50
-          rounded-2xl
-          p-5 sm:p-6
-          shadow-[0_0_70px_-20px_rgba(249,115,22,0.4)]
+          shadow-2xl shadow-orange-900/10
+          [&_[data-slot=\dialog-close\]]:text-orange-400
+          [&_[data-slot=\dialog-close\]]:opacity-0
+          group-hover:[&_[data-slot=\dialog-close\]]:opacity-100
+          transition-all
         "
       >
-        <DialogHeader className="space-y-2">
-          <DialogTitle className="text-lg sm:text-xl font-semibold text-orange-100">
-            Join Session
+        {/* Hover-only X */}
+        <DialogClose className="absolute top-4 right-4 hover:text-orange-100">
+          <X className="h-5 w-5" />
+        </DialogClose>
+
+        <DialogHeader>
+          <DialogTitle className="text-white text-2xl text-center font-bold tracking-wider">
+            JOIN SESSION
           </DialogTitle>
-          <DialogDescription className="text-sm text-orange-200/60">
-            Enter a valid Room ID to connect securely.
+          <DialogDescription className="text-orange-200/60 text-center mt-2">
+            Enter the Room ID to connect to an existing secure channel.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-5 space-y-2">
+        <div className="grid gap-4 py-6">
           <Input
+            id="roomId"
             value={roomId}
+            autoComplete="off"
             onChange={(e) => {
               setRoomId(e.target.value)
               setError("")
             }}
             placeholder="e.g. 9xa4b2c1"
-            className="
-              h-11
-              rounded-lg
-              bg-zinc-900/60 backdrop-blur
-              border border-orange-500/30
-              text-orange-100
-              placeholder:text-zinc-600
-              focus-visible:ring-orange-500/50
-              focus-visible:border-orange-400
-            "
             onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+            className="
+              h-12 px-2
+              bg-zinc-900/50 
+              border-orange-500/30 
+              text-orange-100 
+              placeholder:text-zinc-600 
+              focus-visible:ring-orange-500/50 py-2
+              focus-visible:ring-offset-0
+              
+              /* FIX FOR WHITE BACKGROUND BUG ON AUTOFILL/TYPE */
+              [&:-webkit-autofill]:bg-zinc-900/50
+              [&:-webkit-autofill]:shadow-[0_0_0_100px_#27272a_inset] 
+              [&:-webkit-autofill]:-webkit-text-fill-color:theme('colors.orange.100')
+            "
           />
-          {error && (
-            <p className="text-xs text-red-500">{error}</p>
-          )}
+          {error && <p className="text-red-500 text-xs mt-1 text-center">{error}</p>}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="sm:justify-start gap-2 bg-transparent border-none">
           <Button
+            type="button"
+            className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold transition-colors cursor-pointer py-3"
             onClick={handleJoin}
             disabled={!roomId.trim() || loading}
-            className="
-              w-full h-11
-              rounded-lg
-              bg-zinc-900
-              border border-orange-500/30
-              text-orange-200 font-medium
-              hover:bg-zinc-800 hover:text-orange-100
-              transition-all
-            "
           >
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Connecting…
+                Connecting...
               </>
             ) : (
               "Connect"
