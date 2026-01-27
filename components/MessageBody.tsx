@@ -1,3 +1,5 @@
+'use client'
+
 import { Message } from "../lib/schemas";
 import { parseMessage } from "@/lib/parse-message";
 
