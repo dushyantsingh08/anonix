@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Smile } from "lucide-react";
 import { useMessages } from "@/hooks/use-messages";
-import EmojiPicker, { EmojiClickData , Theme } from "emoji-picker-react";
+import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 
 export function MessageInput({ roomId }: { roomId: string }) {
   const [text, setText] = useState("");
@@ -85,7 +85,7 @@ export function MessageInput({ roomId }: { roomId: string }) {
             className="
               flex-1 bg-transparent border-none focus:ring-0 focus:outline-none 
               text-zinc-100 placeholder:text-zinc-400 
-              px-3 min-w-0 font-medium
+              px-3 pr-14 min-w-0 font-medium
             "
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -96,11 +96,11 @@ export function MessageInput({ roomId }: { roomId: string }) {
                 setShowEmoji(false);
               }
             }}
-            maxLength={500}
+            maxLength={200}
           />
 
           <div className="absolute right-14 text-[10px] text-zinc-500 font-mono pointer-events-none">
-            {text.length}/500
+            {text.length}/200
           </div>
 
           <button
@@ -110,17 +110,15 @@ export function MessageInput({ roomId }: { roomId: string }) {
               ml-2 rounded-full w-10 h-10 flex items-center justify-center 
               bg-[#F05800] text-white shadow-md
               transition-all duration-200
-              ${
-                text.trim()
-                  ? "hover:bg-[#ff6a13] hover:scale-105 active:scale-90"
-                  : "opacity-50 cursor-not-allowed"
+              ${text.trim()
+                ? "hover:bg-[#ff6a13] hover:scale-105 active:scale-90"
+                : "opacity-50 cursor-not-allowed"
               }
             `}
           >
             <Send
-              className={`w-4 h-4 transition-transform duration-300 ${
-                isSending ? "translate-x-1 -translate-y-1 opacity-0" : ""
-              }`}
+              className={`w-4 h-4 transition-transform duration-300 ${isSending ? "translate-x-1 -translate-y-1 opacity-0" : ""
+                }`}
             />
           </button>
         </div>

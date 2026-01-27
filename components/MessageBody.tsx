@@ -6,6 +6,7 @@ import { useMessages } from "@/hooks/use-messages";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getStoredIdentity } from "@/lib/identity";
+import { SmilePlus } from "lucide-react";
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉", "👏"];
 
@@ -38,17 +39,24 @@ export function MessageBody({
   isMe: boolean;
 }) {
   const isSystem = message.sender === "System";
-  const textRef = useRef<HTMLDivElement>(null);
-  const [textDimensions, setTextDimensions] = useState({ width: 0, height: 0 });
   const [showEmojiBar, setShowEmojiBar] = useState(false);
   const [showReactionsPopup, setShowReactionsPopup] = useState(false);
+  const emojiBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (textRef.current) {
-      const { width, height } = textRef.current.getBoundingClientRect();
-      setTextDimensions({ width, height });
-    }
-  }, [message.text]);
+    if (!showEmojiBar) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+
+      if (emojiBarRef.current && emojiBarRef.current.contains(e.target as Node)) {
+        return;
+      }
+      setShowEmojiBar(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showEmojiBar]);
 
   if (isSystem) {
     return (
@@ -65,7 +73,7 @@ export function MessageBody({
   const colorClass = colorVariants[message.color] || colorVariants.emerald;
   const { toggleReaction } = useMessages(message.roomId);
 
-  const currentUser = getStoredIdentity();  
+  const currentUser = getStoredIdentity();
 
   // Group reactions by emoji with count and users
   const groupedReactions = (message.reactions || []).reduce((acc, reaction) => {
@@ -84,7 +92,7 @@ export function MessageBody({
   }, {} as Record<string, { count: number; users: string[]; emoji: string }>);
 
   const reactionsList = Object.values(groupedReactions);
-  
+
   // Check if current user has reacted with any emoji
   const getUserReaction = () => {
     if (!currentUser) return null;
@@ -98,57 +106,27 @@ export function MessageBody({
     setShowEmojiBar(false);
   };
 
-  const handleTextClick = (e: React.MouseEvent) => {
-    // Only show emoji bar on text click, not on link clicks
-    if ((e.target as HTMLElement).tagName !== 'A') {
-      setShowEmojiBar(!showEmojiBar);
-    }
-  };
 
-  // Calculate emoji bar position to stay within bounds
-  const calculateBarPosition = () => {
-    const barWidth = 280; // Approximate width of emoji bar
-    const barHeight = 48; // Approximate height of emoji bar
-    const padding = 20; // Safe padding from edges
-    
-    let top = textDimensions.height / 2 - barHeight / 2;
-    let left = 0;
-    
-    if (isMe) {
-      // For own messages, align to left of text
-      left = -barWidth - padding;
-    } else {
-      // For others' messages, align to right of text
-      left = textDimensions.width + padding;
-    }
-    
-    // Ensure bar stays within viewport bounds (simplified check)
-    return { top, left };
-  };
 
-  const barPosition = calculateBarPosition();
+
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className={`flex flex-col mb-6 w-full ${isMe ? "items-end" : "items-center"}`}
+      className={`flex flex-col mb-6 w-full ${isMe ? "items-end" : "items-start"}`}
     >
       <div className={`flex items-center gap-3 max-w-[85%] ${isMe ? "flex-row-reverse" : "flex-row"}`}>
         {/* Avatar */}
-        <div className={`relative shrink-0 ${isMe ? "order-0" : "order-1"}`}>
-          <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${
-            isMe 
-              ? "from-orange-500 to-amber-500" 
-              : "from-blue-500 to-cyan-500"
-          } flex items-center justify-center text-sm font-bold text-white shadow-lg border-2 border-white/20`}>
+        <div className="relative shrink-0">
+          <div className={`w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm font-bold text-zinc-300 shadow-md`}>
             {message.sender.substring(0, 1).toUpperCase()}
           </div>
         </div>
 
         {/* Message Content */}
-        <div className={`flex flex-col ${isMe ? "items-end" : "items-start"} flex-1`}>
+        <div className={`flex flex-col ${isMe ? "items-end" : "items-start"} flex-1 group`}>
           {/* Sender Name */}
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-medium text-zinc-300">
@@ -159,125 +137,143 @@ export function MessageBody({
             </span>
           </div>
 
-          {/* Message Bubble */}
-          <div className="relative" ref={textRef}>
-            <div
-              className={`
+          {/* Message Bubble & Actions */}
+          <div className={`flex items-center gap-2 ${isMe ? "flex-row-reverse" : "flex-row"}`}>
+            <div className="relative">
+              <div
+                className={`
                 relative px-4 py-3 border shadow-lg backdrop-blur-md
                 ${colorClass}
                 ${isMe ? "rounded-2xl rounded-br-sm" : "rounded-2xl rounded-bl-sm"}
                 transition-all duration-200
-                cursor-pointer
               `}
-              onClick={handleTextClick}
-            >
-              {/* Message Text */}
-              <div className="relative">
-                <p className="text-sm leading-relaxed whitespace-pre-wrap break-words pr-8">
-                  {parseMessage(message.text).map((part, i) => {
-                    if (part.type === "link") {
-                      const href = part.value.startsWith("http")
-                        ? part.value
-                        : `https://${part.value}`;
+              >
+                {/* Message Text */}
+                <div className="relative">
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap break-all pr-8">
+                    {parseMessage(message.text).map((part, i) => {
+                      if (part.type === "link") {
+                        const href = part.value.startsWith("http")
+                          ? part.value
+                          : `https://${part.value}`;
+
+                        return (
+                          <a
+                            key={i}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-400 hover:text-blue-300 underline"
+                          >
+                            {part.value}
+                          </a>
+                        );
+                      }
 
                       return (
-                        <a
-                          key={i}
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-400 hover:text-blue-300 underline"
-                        >
+                        <span key={i} className="text-zinc-100">
                           {part.value}
-                        </a>
+                        </span>
                       );
-                    }
+                    })}
+                  </p>
 
-                    return (
-                      <span key={i} className="text-zinc-100">
-                        {part.value}
-                      </span>
-                    );
-                  })}
-                </p>
-                
+                </div>
+
+                {/* Reactions - Classic style */}
+                {reactionsList.length > 0 && (
+                  <div
+                    className={`absolute ${isMe ? '-left-2' : '-right-2'} -bottom-2 flex items-center gap-1 cursor-pointer z-10`}
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent triggering text click
+                      setShowReactionsPopup(true);
+                    }}
+                  >
+                    <div className="flex items-center border border-zinc-700/50 rounded-full px-3 mt-5 h-6 gap-2 shadow-md">
+                      <div className="flex items-center gap-1">
+                        {reactionsList.slice(0, 2).map((reaction, index) => (
+                          <div key={index} className="flex items-center gap-1">
+                            <span className="text-sm">{reaction.emoji}</span>
+                            {reaction.count > 1 && (
+                              <span className="text-xs text-zinc-300">{reaction.count}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      {reactionsList.length > 2 && (
+                        <span className="text-xs text-zinc-400">+{reactionsList.length - 2}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Reactions - Classic style */}
-              {reactionsList.length > 0 && (
-                <div 
-                  className={`absolute ${isMe ? '-left-2' : '-right-2'} -bottom-2 flex items-center gap-1 cursor-pointer z-10`}
-                  onClick={(e) => {
-                    e.stopPropagation(); // Prevent triggering text click
-                    setShowReactionsPopup(true);
-                  }}
-                >
-                  <div className="flex items-center border border-zinc-700/50 rounded-full px-3 mt-5 h-6 gap-2 shadow-md">
-                    <div className="flex items-center gap-1">
-                      {reactionsList.slice(0, 2).map((reaction, index) => (
-                        <div key={index} className="flex items-center gap-1">
-                          <span className="text-sm">{reaction.emoji}</span>
-                          {reaction.count > 1 && (
-                            <span className="text-xs text-zinc-300">{reaction.count}</span>
-                          )}
+              {/* Emoji Bar */}
+              <AnimatePresence>
+                {showEmojiBar && (
+                  <motion.div
+                    ref={emojiBarRef}
+                    initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                    style={{
+                      position: 'absolute',
+                      top: '100%',
+                      right: isMe ? 0 : 'auto',
+                      left: isMe ? 'auto' : 0,
+                      marginTop: '8px',
+                    }}
+                    className="z-50 min-w-[280px]"
+                  >
+                    <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-full px-3 py-2 shadow-xl">
+                      <div className="flex gap-1">
+                        {EMOJIS.map((emoji) => (
+                          <button
+                            key={emoji}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEmojiClick(emoji);
+                            }}
+                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-800 transition-all hover:scale-110"
+                          >
+                            <span className="text-lg">{emoji}</span>
+                          </button>
+                        ))}
+                      </div>
+                      {userReaction && (
+                        <div className="ml-2 pl-2 border-l border-zinc-700">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleReaction({ messageId: message.id, emoji: userReaction.emoji });
+                              setShowEmojiBar(false);
+                            }}
+                            className="text-xs text-zinc-400 hover:text-red-400 px-2 py-1 hover:bg-red-500/10 rounded transition-colors"
+                          >
+                            Remove
+                          </button>
                         </div>
-                      ))}
+                      )}
                     </div>
-                    {reactionsList.length > 2 && (
-                      <span className="text-xs text-zinc-400">+{reactionsList.length - 2}</span>
-                    )}
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Emoji Bar */}
-            <AnimatePresence>
-              {showEmojiBar && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  style={{
-                    position: 'absolute',
-                    top: `${barPosition.top}px`,
-                    left: `${barPosition.left}px`,
-                  }}
-                  className="z-50"
-                >
-                  <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-full px-3 py-2 shadow-xl">
-                    <div className="flex gap-1">
-                      {EMOJIS.map((emoji) => (
-                        <button
-                          key={emoji}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEmojiClick(emoji);
-                          }}
-                          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-800 transition-all hover:scale-110"
-                        >
-                          <span className="text-lg">{emoji}</span>
-                        </button>
-                      ))}
-                    </div>
-                    {userReaction && (
-                      <div className="ml-2 pl-2 border-l border-zinc-700">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleReaction({ messageId: message.id, emoji: userReaction.emoji });
-                            setShowEmojiBar(false);
-                          }}
-                          className="text-xs text-zinc-400 hover:text-red-400 px-2 py-1 hover:bg-red-500/10 rounded transition-colors"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowEmojiBar(!showEmojiBar);
+              }}
+              className={`
+                opacity-0 group-hover:opacity-100 transition-opacity duration-200
+                p-2 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200
+                outline-none focus:opacity-100 shrink-0
+              `}
+              aria-label="Add reaction"
+            >
+              <SmilePlus size={18} />
+            </button>
           </div>
         </div>
       </div>
@@ -293,7 +289,7 @@ export function MessageBody({
               className="fixed inset-0 z-50 bg-black/60"
               onClick={() => setShowReactionsPopup(false)}
             />
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -316,7 +312,7 @@ export function MessageBody({
                   </div>
                   <p className="text-xs text-zinc-400 mt-1">All reactions on this message</p>
                 </div>
-                
+
                 {/* Reactions List */}
                 <div className="p-4 max-h-64 overflow-y-auto">
                   {reactionsList.length === 0 ? (
@@ -329,8 +325,8 @@ export function MessageBody({
                       {reactionsList.map((reaction, index) => {
                         const isUserReaction = userReaction?.emoji === reaction.emoji;
                         return (
-                          <div 
-                            key={index} 
+                          <div
+                            key={index}
                             className="flex items-center justify-between p-3 rounded-lg bg-zinc-800/30 border border-zinc-700/30"
                           >
                             <div className="flex items-center gap-3">
@@ -359,11 +355,10 @@ export function MessageBody({
                                   setShowReactionsPopup(false);
                                 }
                               }}
-                              className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                                isUserReaction
-                                  ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
-                                  : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
-                              }`}
+                              className={`px-3 py-1 text-xs rounded-md transition-colors ${isUserReaction
+                                ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
+                                : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
+                                }`}
                             >
                               {isUserReaction ? 'Remove' : 'React'}
                             </button>
@@ -385,11 +380,10 @@ export function MessageBody({
                           handleEmojiClick(emoji);
                           setShowReactionsPopup(false);
                         }}
-                        className={`w-10 h-10 flex items-center justify-center rounded-lg transition-all ${
-                          userReaction?.emoji === emoji
-                            ? 'bg-amber-500/20 border border-amber-500/30'
-                            : 'bg-zinc-800 hover:bg-zinc-700 border border-zinc-700'
-                        }`}
+                        className={`w-10 h-10 flex items-center justify-center rounded-lg transition-all ${userReaction?.emoji === emoji
+                          ? 'bg-amber-500/20 border border-amber-500/30'
+                          : 'bg-zinc-800 hover:bg-zinc-700 border border-zinc-700'
+                          }`}
                       >
                         <span className="text-xl">{emoji}</span>
                       </button>
