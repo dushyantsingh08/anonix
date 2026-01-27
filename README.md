@@ -1,6 +1,6 @@
 ![Anonymous Chat Banner](public/assets/project-banner.png)
 
-#  Anonymous Real-Time Chat Application
+#  Anonymous Real-Time Chat Application by faltu log
 
 A secure, anonymous, and ephemeral chat application built with Next.js, Upstash Redis, and Realtime capabilities. Create temporary rooms, chat instantly with friends, and watch everything self-destruct when you leave.
 
