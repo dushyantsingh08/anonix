@@ -5,6 +5,7 @@ import { parseMessage } from "@/lib/parse-message";
 import { useMessages } from "@/hooks/use-messages";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getStoredIdentity } from "@/lib/identity";
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉", "👏"];
 
@@ -28,12 +29,6 @@ const colorVariants: Record<string, string> = {
   stone: "bg-stone-500/20 border-stone-500/30 text-stone-100",
 };
 
-// Simple logo component
-const Logo = () => (
-  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-500">
-    <span className="text-xs font-bold text-white">C</span>
-  </div>
-);
 
 export function MessageBody({
   message,
@@ -59,7 +54,6 @@ export function MessageBody({
     return (
       <div className="flex justify-center my-4">
         <div className="px-4 py-2 bg-zinc-800/50 backdrop-blur-sm border border-zinc-700/50 rounded-full flex items-center gap-2">
-          <Logo />
           <span className="text-xs text-zinc-400 uppercase tracking-wider">
             {message.text}
           </span>
@@ -71,14 +65,7 @@ export function MessageBody({
   const colorClass = colorVariants[message.color] || colorVariants.emerald;
   const { toggleReaction } = useMessages(message.roomId);
 
-  // Get stored identity for current user
-  const getCurrentUsername = () => {
-    if (typeof window === 'undefined') return null;
-    const identity = localStorage.getItem('chat-identity');
-    return identity ? JSON.parse(identity).name : null;
-  };
-
-  const currentUser = getCurrentUsername();
+  const currentUser = getStoredIdentity();  
 
   // Group reactions by emoji with count and users
   const groupedReactions = (message.reactions || []).reduce((acc, reaction) => {
@@ -101,7 +88,7 @@ export function MessageBody({
   // Check if current user has reacted with any emoji
   const getUserReaction = () => {
     if (!currentUser) return null;
-    return (message.reactions || []).find(r => r.username === currentUser);
+    return (message.reactions || []).find(r => r.username === currentUser.name);
   };
 
   const userReaction = getUserReaction();
@@ -318,7 +305,6 @@ export function MessageBody({
                 <div className="p-4 border-b border-zinc-800 bg-zinc-900/90">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Logo />
                       <h3 className="text-base font-medium text-zinc-200">Reactions</h3>
                     </div>
                     <button
