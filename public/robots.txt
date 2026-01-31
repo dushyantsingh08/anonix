@@ -1,0 +1,6 @@
+# Allow all bots to crawl everything
+User-agent: *
+Allow: /
+
+# Link to sitemap
+Sitemap: https://yourdomain.com/sitemap.xml

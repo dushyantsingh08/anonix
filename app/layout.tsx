@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hanken_Grotesk, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "../components/providers";
+import { type } from "os";
 
 const hanken = Hanken_Grotesk({
   variable: "--font-sans",
@@ -17,9 +18,26 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "anonix",
-  description:
+  description: 
     "private, self-destructive chat rooms that disappear after 10 minutes",
-  
+  keywords: ["anonix", "chat", "rooms", "self-destructive", "private"],
+  openGraph: {
+    title: "anonix",
+    description: 
+      "private, self-destructive chat rooms that disappear after 10 minutes",
+    type: "website",
+    locale: "en",
+    siteName: "anonix",
+    url: "https://anonixchat.vercel.app/",
+    images: [
+      {
+        url: "https://anonixchat.vercel.app/og.png",
+        width: 1200,
+        height: 630,
+        alt: "anonix",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
